@@ -1,0 +1,79 @@
+/* Stamp: sits inside X's tweet, so everything is scoped under .stamp and inherits X's font. */
+.stamp {
+  --s-fg: #0f1419; --s-dim: #536471; --s-line: rgba(15, 20, 25, 0.1); --s-fill: rgba(15, 20, 25, 0.025);
+  --s-up: #00935f; --s-down: #e0243a; --s-warn: #b86e00; --s-track: rgba(15, 20, 25, 0.1);
+}
+:root[data-stamp-theme='dark'] .stamp { --s-fg: #e7e9ea; --s-dim: #8b98a5; --s-line: rgba(239, 243, 244, 0.13); --s-fill: rgba(239, 243, 244, 0.04); --s-up: #00d18b; --s-down: #ff4d5e; --s-warn: #ffb224; --s-track: rgba(239, 243, 244, 0.12); }
+
+.stamp {
+  display: flex; flex-direction: column; gap: 6px; margin: 10px 0 2px;
+  font: inherit; font-size: 13px; line-height: 18px; color: var(--s-fg);
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  animation: stamp-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stamp a { color: inherit; text-decoration: none; }
+.stamp b { font-weight: 700; }
+
+/* The call: the line people screenshot. */
+.stamp-call {
+  --tone: var(--s-dim);
+  position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+  padding: 9px 12px 9px 14px; border: 1px solid var(--s-line); border-radius: 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 9%, transparent), var(--s-fill) 55%);
+  overflow: hidden; transition: border-color 120ms, background-color 120ms;
+}
+.stamp-call::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tone); }
+.stamp-call:hover { border-color: color-mix(in srgb, var(--tone) 45%, var(--s-line)); }
+.stamp-call[data-tone='up'] { --tone: var(--s-up); }
+.stamp-call[data-tone='down'] { --tone: var(--s-down); }
+.stamp-call[data-tone='warn'] { --tone: var(--s-warn); }
+
+/* An inked seal: two rings, pressed in on arrival. */
+.stamp-seal {
+  width: 14px; height: 14px; flex: none; border-radius: 50%;
+  border: 2px solid var(--tone); box-shadow: inset 0 0 0 2px transparent, inset 0 0 0 4px color-mix(in srgb, var(--tone) 55%, transparent);
+  animation: stamp-press 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.stamp-verb { color: var(--s-dim); font-weight: 600; }
+.stamp-side { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 5px; }
+.stamp-side.is-long { color: var(--s-up); background: color-mix(in srgb, var(--s-up) 14%, transparent); }
+.stamp-side.is-short { color: var(--s-down); background: color-mix(in srgb, var(--s-down) 14%, transparent); }
+.stamp-sym { font-weight: 800; }
+.stamp-at { color: var(--s-dim); }
+.stamp-pnl {
+  font-size: 15px; font-weight: 800; color: var(--tone); padding: 1px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.stamp-flag {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--s-warn); border: 1.5px solid var(--s-warn); border-radius: 5px; padding: 0 6px; transform: rotate(-3deg);
+}
+.stamp-meta { color: var(--s-dim); }
+.stamp-more { font-size: 11.5px; font-weight: 700; color: var(--s-dim); border: 1px solid var(--s-line); border-radius: 999px; padding: 0 7px; }
+.stamp-brand { margin-left: auto; color: var(--s-dim); font-size: 11px; letter-spacing: 0.04em; opacity: 0.8; }
+.stamp-brand::after { content: ' ›'; }
+
+/* Record and cashtag chips. */
+.stamp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.stamp-chip, .stamp-copy {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+  border: 1px solid var(--s-line); border-radius: 999px; background: var(--s-fill);
+  color: var(--s-dim); font: inherit; font-size: 12.5px; white-space: nowrap;
+  transition: border-color 120ms, color 120ms;
+}
+.stamp-chip b { color: var(--s-fg); }
+.stamp-chip:hover, .stamp-copy:hover { border-color: color-mix(in srgb, var(--s-fg) 30%, transparent); color: var(--s-fg); }
+.stamp-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--s-dim); border: 1px solid var(--s-line); border-radius: 4px; padding: 0 4px; line-height: 15px; margin-right: 2px; }
+.stamp-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--s-dim); opacity: 0.6; margin: 0 2px; }
+.stamp-meter { width: 32px; height: 4px; border-radius: 2px; background: var(--s-track); overflow: hidden; display: inline-flex; }
+.stamp-meter i { display: block; height: 100%; background: var(--s-fg); border-radius: 2px; }
+.stamp-meter.is-split { background: var(--s-down); }
+.stamp-meter.is-split i { background: var(--s-up); border-radius: 0; }
+.stamp .is-up { color: var(--s-up); }
+.stamp .is-down { color: var(--s-down); }
+.stamp-copy { cursor: pointer; width: 26px; padding: 0; justify-content: center; }
+.stamp-copy.is-done { color: var(--s-up); border-color: var(--s-up); }
+
+@keyframes stamp-in { from { opacity: 0; transform: translateY(-3px); } }
+@keyframes stamp-press { 0% { transform: scale(1.8) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stamp, .stamp-seal { animation: none; } }
