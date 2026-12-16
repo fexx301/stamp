@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Stamp" width="520"></p>
+
 # Stamp
 
 **Every crypto call on your X timeline, marked to market.**
