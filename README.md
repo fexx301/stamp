@@ -4,25 +4,63 @@
 
 **Every crypto call on your X timeline, marked to market.**
 
-A trader posts "long BTC here" and 40,000 people read it. None of them can see, from the tweet alone, whether that call is up or down now, whether the trader is still in it, or how their last 30 days of calls went. Stamp is a Chrome extension that writes that receipt under the post, using live data from the [Centaur API](https://docs.centaur.io).
+<p align="center"><img src="docs/on-x.png" alt="A real post on x.com with Stamp's call stamp and caller chip under it" width="720"></p>
+<p align="center"><sub>A real post on x.com, Dec 16, 2026: Centaur read it as an added BTC long at 44,789. Stamp shows it is down 2.5% since that post, the trader is still in, and the caller's 30-day record.</sub></p>
 
-- **Live site:** https://stamp-calls.vercel.app
-- **Try it without installing:** the [live tape](https://stamp-calls.vercel.app/#tape), a trader page such as [/u/thinkingusd](https://stamp-calls.vercel.app/u/thinkingusd), or a ticker page such as [/t/BTC](https://stamp-calls.vercel.app/t/BTC)
+| 337 | 196 | 3 |
+| :---: | :---: | :---: |
+| **traders Centaur tracks on X (Dec 16); every one of their posts gets a record chip** | **X posts Centaur read as trades between Dec 10 and Dec 16, each marked to market** | **stamps: the call, the caller, the cashtag** |
 
-![Stamp landing page with a live stamped call](docs/landing.png)
+## The problem
+
+A trader posts "long BTC here" and 40,000 people read it. None of them can see, from the post alone, whether that call is up or down now, whether the trader is still in it, or how their last 30 days of calls went. That data exists: [Centaur](https://docs.centaur.io) reads trades out of X posts and tracks them. But it lives on a dashboard, and the call lives on the timeline.
+
+Stamp is a Chrome extension that puts the receipt under the post, so you never leave X.
+
+## Try it in 60 seconds
+
+| | What to open | What you should see |
+|---|---|---|
+| **No install** | [stamp-calls.vercel.app](https://stamp-calls.vercel.app) | The newest call Centaur read from X, stamped live, and the live tape of every recent call (filter by in profit, underwater, exited) |
+| **No install** | [/t/BTC](https://stamp-calls.vercel.app/t/BTC) and [/u/thinkingusd](https://stamp-calls.vercel.app/u/thinkingusd) | A ticker's long/short split and a trader's 30-day record, each with the card that previews when the link is shared |
+| **With the extension** | [Load it](#load-the-extension), then open `x.com/thinkingusd` or search `$SOL` | Stamps under the posts: the call, the caller chip and the cashtag chips |
 
 ## What you see on X
 
 | Stamp | Where it appears | What it says |
 |---|---|---|
 | **The call** | Under a post that Centaur read as a trade | Side, asset and entry price; the P&L since that post; **still in** or **Exited** |
-| **The caller** | Under any post by one of the ~336 traders Centaur tracks on X | 30-day win rate, 30-day average return, open calls |
+| **The caller** | Under any post by one of the ~337 traders Centaur tracks on X | 30-day win rate, 30-day average return, open calls |
 | **The cashtag** | Under any post that mentions `$BTC`, `$SOL`, `$NVDA`... | How tracked traders are positioned now (% long or short, trader count) |
 
 Click any stamp to open the full page. The link button copies a receipt URL whose page carries a live `og:image` card (`twitter:card` = `summary_large_image`), so the link previews as an image when you reply with it under a call:
 
 ![Live card for $BTC](docs/card-btc.png)
 ![Live card for a trader](docs/card-trader.png)
+
+## For judges: where each criterion is proven
+
+Our own reading of the four published criteria.
+
+| Criterion | 30-second proof |
+|---|---|
+| Centaur data drives it | Every number on X, the site and the cards comes from Centaur v2: [five endpoints, and what each one drives](#how-centaur-data-drives-it). Without Centaur there is nothing to stamp |
+| Originality, creativity, reach | The record goes where the call is read, under the post on X, not on another dashboard. Any stamp copies a link whose card previews as an image, so a receipt can be replied under the call it judges |
+| Works end to end | [Live site](https://stamp-calls.vercel.app), and the extension verified on real x.com on Dec 16, 2026 ([what was checked](#claims-and-checks)) |
+| Docs and demo | [Run it in 10 minutes](#run-it-in-10-minutes), with a `curl` check for each route |
+
+## Claims and checks
+
+| Claim | Code | Unit test | Live check (Dec 16, 2026) |
+|---|---|---|---|
+| A call is judged from its own post's price, so a trader who adds to a losing position can't hide behind the original entry | `api/_data.js` `markCall`, `sincePost` | `markCall: an add is judged from its own post price` | x.com/thinkingusd: the added BTC long at 44,789 showed −2.5% since the post |
+| "Exited" is claimed only when the trader's whole open-position list was read; otherwise the state is unknown | `api/_data.js` `markCall`, `recentCalls` | `markCall: exited only when the open-position list was read in full` | 35 exited call events in the last 300 feed items |
+| A cashtag means the coin when a stock shares the ticker, and a cashtag nobody tracked holds reads as none, not 100% short | `api/_data.js` `pickAsset`; `extension/core.js` `tickerLine` | `pickAsset prefers the coin`; `a cashtag with no open calls reads as none` | `$SOL` resolves to Solana: 75% of 20 traders long |
+| The stamp names the post's author, also on reposts and quote posts | `extension/core.js` `authorOf`; `extension/content.js` `stamp` | `the author comes from the permalink` | 6 of 6 posts stamped on x.com/thinkingusd; 7 of 7 posts with cashtag chips in a live `$SOL` search |
+| The API key never reaches a browser | `api/_centaur.js` is the only code that sends `x-api-key`; the extension calls this app's routes | — | The extension's only host permission is `stamp-calls.vercel.app` |
+| Post text is never stored or reprinted | Routes return numbers and the post's URL only | — | — |
+
+Run the tests with `npm test` (9 tests, no key needed).
 
 ## How Centaur data drives it
 
@@ -47,7 +85,7 @@ echo "CENTAUR_API_KEY=your-key" > .env
 npx vercel link         # once; a free Vercel account is enough
 npm run build           # copies the stamp files the site shares into public/ext
 npx vercel dev          # serves the site and /api on http://localhost:3000
-npm test                # unit tests for the pure helpers
+npm test                # 9 unit tests, no key needed
 ```
 
 Check it:
@@ -92,10 +130,20 @@ public/      the website (landing page, live tape, styles)
 
 **X's page.** X shipped a new frontend in December 2026 with no `data-testid` attributes and no `<time>` element. The content script relies only on what both frontends share: posts are `[role="article"]`, the author is the first `/handle` link, the call is matched by the `/status/<id>` link, cashtags by their link text, and the stamp goes above the action bar (`[role="group"]`). Verified on real x.com on Dec 16, 2026. If X changes this markup, stamps stop appearing; nothing else on the page breaks.
 
+## Status
+
+| Proven | Not proven yet |
+|---|---|
+| Site, API and share cards live on Vercel, reading Centaur v2 in production | A real reply unfurl on X (the `og:image` and `twitter:card` tags are served to X's crawler) |
+| Extension on real x.com, dark theme, Dec 16, 2026 | X's light theme on real x.com (checked on a page with X's markup) |
+| 9 unit tests passing | A Chrome Web Store listing: load it unpacked for now |
+
+![The Stamp landing page with a live stamped call](docs/landing.png)
+
 ## Limits, stated plainly
 
 - P&L is the price move since the post at Centaur's stored price, not realised profit, and excludes fees and sizing.
 - Only posts Centaur has read as trades get a call stamp: about 34 X posts a day (196 between Dec 10 and Dec 16, 2026), from the last ~300 feed items. Caller and cashtag stamps cover far more of the timeline.
 - "Exited" means the position is no longer open in Centaur's record. It doesn't say when or at what price the trader got out.
-- Stamp shows Centaur's numbers and links to the original posts. It never stores or reprints post text.
+- Stamp shows Centaur's numbers and links to the original posts. The product never stores or reprints post text.
 - Not financial advice.
