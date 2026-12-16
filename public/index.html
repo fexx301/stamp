@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stamp: every crypto call on X, marked to market</title>
+<meta name="description" content="A Chrome extension that stamps live Centaur data under crypto calls on X: the call, its P&L since the post, whether the trader is still in, and their record.">
+<link rel="stylesheet" href="/style.css"></head><body><main>
+<span class="brand">Stamp</span>
+<h1>Every crypto call on your X timeline, marked to market.</h1>
+<p>When one of the 336 traders Centaur tracks on X posts a call, Stamp puts a line under the tweet: what they called, where the price is now, and whether they are still in. Tracked handles get their 30-day record, and cashtags like $BTC show where tracked traders stand. No tab switching. The numbers come live from the <a href="https://docs.centaur.io">Centaur API</a>.</p>
+<form onsubmit="event.preventDefault();const v=this.q.value.trim();if(v)location.href=v.startsWith('$')?'/t/'+v.slice(1):'/u/'+v.replace(/^@/,'')">
+<input name="q" placeholder="@handle or $TICKER" aria-label="Handle or ticker" autocomplete="off"><button>Stamp it</button></form>
+<p class="note">Every result page unfurls on X as a live card, so you can drop it as a reply.</p>
+<h2>Install the extension (2 minutes)</h2>
+<ol><li>Download <a href="https://github.com/fexx301/stamp/releases/latest">stamp-extension.zip</a> and unzip it.</li>
+<li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+<li>Click <b>Load unpacked</b>, choose the unzipped folder, then open x.com.</li></ol>
+<p class="note">P&amp;L is the price move since each call, not realised profit. Not financial advice.</p>
+</main></body></html>
