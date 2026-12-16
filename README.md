@@ -19,7 +19,7 @@ A trader posts "long BTC here" and 40,000 people read it. None of them can see, 
 | **The caller** | Under any post by one of the ~336 traders Centaur tracks on X | 30-day win rate, 30-day average return, open calls |
 | **The cashtag** | Under any post that mentions `$BTC`, `$SOL`, `$NVDA`... | How tracked traders are positioned now (% long or short, trader count) |
 
-Click any stamp to open the full page. The link button copies a receipt URL that **unfurls on X as a live image card**, so you can reply with it under a call:
+Click any stamp to open the full page. The link button copies a receipt URL whose page carries a live `og:image` card (`twitter:card` = `summary_large_image`), so the link previews as an image when you reply with it under a call:
 
 ![Live card for $BTC](docs/card-btc.png)
 ![Live card for a trader](docs/card-trader.png)
@@ -88,14 +88,14 @@ api/         Vercel functions
 public/      the website (landing page, live tape, styles)
 ```
 
-**Rate limits.** Centaur allows 1,000 requests an hour per key. Every API route sends `Cache-Control: s-maxage` (calls 2 min, handle and ticker pages 5 min, trader directory 1 h), so the Vercel CDN answers repeat requests and Centaur load grows with distinct handles and tickers, not with users. The extension adds its own short cache per browser.
+**Rate limits.** Centaur allows 1,000 requests an hour per key. Every API route sends `Cache-Control: s-maxage` (calls 2 min, handle and ticker pages 5 min, trader directory 1 h), so the Vercel CDN answers repeat requests and Centaur load grows with distinct handles and tickers, not with users. With `stale-while-revalidate`, the CDN serves the last good copy at once and refreshes in the background, so no visitor waits on a cold Centaur read. The extension adds its own short cache per browser.
 
-**X's page.** The content script reads X's public markup (`article[data-testid="tweet"]`, `User-Name`, the status link and cashtag links). If X changes it, stamps stop appearing; nothing breaks on the page.
+**X's page.** X shipped a new frontend in December 2026 with no `data-testid` attributes and no `<time>` element. The content script relies only on what both frontends share: posts are `[role="article"]`, the author is the first `/handle` link, the call is matched by the `/status/<id>` link, cashtags by their link text, and the stamp goes above the action bar (`[role="group"]`). Verified on real x.com on Dec 16, 2026. If X changes this markup, stamps stop appearing; nothing else on the page breaks.
 
 ## Limits, stated plainly
 
 - P&L is the price move since the post at Centaur's stored price, not realised profit, and excludes fees and sizing.
-- Only posts Centaur has read as trades get a call stamp: about 30 X posts a day, from the last ~300 feed items. Caller and cashtag stamps cover far more of the timeline.
+- Only posts Centaur has read as trades get a call stamp: about 34 X posts a day (196 between Dec 10 and Dec 16, 2026), from the last ~300 feed items. Caller and cashtag stamps cover far more of the timeline.
 - "Exited" means the position is no longer open in Centaur's record. It doesn't say when or at what price the trader got out.
 - Stamp shows Centaur's numbers and links to the original posts. It never stores or reprints post text.
 - Not financial advice.
