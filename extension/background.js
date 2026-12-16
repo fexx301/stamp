@@ -14,8 +14,11 @@ async function get(path) {
     .catch((e) => ({ error: String(e) }));
   cache.set(path, { ...hit, p });
   const v = await p;
-  cache.set(path, v.error && hit?.v ? { t: hit.t, v: hit.v } : { t: Date.now(), v });
-  return v.error && hit?.v ? hit.v : v;
+  // A 404 is an answer and is cached; a 5xx or a network failure is retried on the next request.
+  if (!v.error || v.error === 404) cache.set(path, { t: Date.now(), v });
+  else if (hit?.v) cache.set(path, { t: hit.t, v: hit.v });
+  else cache.delete(path);
+  return v.error && v.error !== 404 && hit?.v ? hit.v : v;
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
