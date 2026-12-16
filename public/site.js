@@ -39,8 +39,11 @@
     return box;
   }
 
-  function tapeRow(c) {
+  function tapeRow(c, i) {
     const row = R.h('article', 'tape-row');
+    row.style.setProperty('--i', Math.min(i, 12)); // stagger the first rows in, cap the wait
+    if (shown.has(c.url)) row.classList.add('seen'); // the 2-minute refresh only animates new calls
+    shown.add(c.url);
     row.dataset.tone = toneOf(c);
     const head = R.h('div', 'tape-head');
     const av = avatar(R.h('span', 'tape-av'), c);
@@ -54,6 +57,8 @@
   }
 
   let filter = 'all';
+  const shown = new Set();
+  let heroUrl = null;
   let list = [];
   function renderTape() {
     const el = $('#tape-list');
@@ -64,6 +69,7 @@
     b.addEventListener('click', () => {
       document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b));
       filter = b.dataset.f;
+      shown.clear();
       renderTape();
     }));
 
@@ -91,14 +97,18 @@
       // The post's words stay on X (Centaur's terms), so the mock says so instead of faking them.
       const quote = R.link('tw-quote', hero.url, 'Read the post on X');
       quote.append(R.h('span', null, 'The post itself stays on X. Stamp adds only the receipt.'), R.h('b', null, 'Read it ↗'));
-      $('#hero-tweet .tw-text').replaceWith(quote);
+      $('#hero-tweet .tw-text, #hero-tweet .tw-quote').replaceWith(quote); // .tw-quote after the first load
       const box = stampBox(hero);
+      const same = hero.url === heroUrl;
+      heroUrl = hero.url;
+      box.classList.toggle('seen', same);
       const trader = await json(`/api/handle?h=${h}`);
       if (trader?.record) {
         const chips = R.h('div', 'stamp-chips');
         chips.append(R.traderChip(h, trader));
         box.append(chips);
         const demo = R.h('div', 'stamp');
+        demo.classList.toggle('seen', same);
         demo.append(R.traderChip(h, trader));
         $('#demo-trader').replaceChildren(demo);
       }
