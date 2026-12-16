@@ -1,6 +1,5 @@
 import { ImageResponse } from '@vercel/og';
 
-export const config = { runtime: 'edge' };
 
 const GREEN = '#3ddc97';
 const RED = '#ff5d73';
@@ -42,13 +41,13 @@ function tickerCard(d) {
   const lp = d.longPct ?? 0;
   return frame(`$${d.asset.symbol}`, `${d.asset.name} · ${d.traders} tracked traders in it now`, [
     el('div', {}, stat('long', `${d.long.count}`, GREEN), stat('longs, avg P&L', signed(d.long.avgReturn), tone(d.long.avgReturn)), stat('short', `${d.short.count}`, RED), stat('shorts, avg P&L', signed(d.short.avgReturn), tone(d.short.avgReturn))),
-    el('div', { marginTop: 40, height: 28, width: '100%', background: RED, borderRadius: 14 },
+    el('div', { marginTop: 40, height: 28, width: 1088, background: RED, borderRadius: 14 },
       el('div', { width: `${lp}%`, height: 28, background: GREEN, borderRadius: 14 })),
     el('div', { fontSize: 26, color: DIM, marginTop: 12 }, `${lp}% of open calls are long`),
   ]);
 }
 
-export default async function handler(req) {
+export async function GET(req) {
   const url = new URL(req.url);
   const u = url.searchParams.get('u');
   const t = url.searchParams.get('t');
