@@ -1,6 +1,14 @@
 {
   "rewrites": [
-    { "source": "/u/:h", "destination": "/api/page?u=:h" },
-    { "source": "/t/:t", "destination": "/api/page?t=:t" }
-  ]
+    {
+      "source": "/u/:h",
+      "destination": "/api/page?u=:h"
+    },
+    {
+      "source": "/t/:t",
+      "destination": "/api/page?t=:t"
+    }
+  ],
+  "buildCommand": "mkdir -p public/ext && cp extension/core.js extension/render.js extension/content.css public/ext/",
+  "outputDirectory": "public"
 }

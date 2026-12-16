@@ -1,0 +1,96 @@
+(() => {
+  const C = self.StampCore;
+  const R = self.StampRender;
+  const $ = (s) => document.querySelector(s);
+  const json = (p) => fetch(p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const ago = (iso) => {
+    const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`;
+  };
+  const toneOf = (c) => C.callLine(c.events.find((e) => e.type !== 'close') || c.events[0]).tone;
+  const handleOf = (c) => (c.trader?.handle || '').replace(/^@/, '').toLowerCase();
+
+  $('#lookup').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = e.target.q.value.trim();
+    if (v) location.href = v.startsWith('$') ? `/t/${encodeURIComponent(v.slice(1))}` : `/u/${encodeURIComponent(v.replace(/^@/, ''))}`;
+  });
+
+  function stampBox(c) {
+    const box = R.h('div', 'stamp');
+    box.append(R.callRow(handleOf(c), c));
+    return box;
+  }
+
+  function tapeRow(c) {
+    const row = R.h('article', 'tape-row');
+    row.dataset.tone = toneOf(c);
+    const head = R.h('div', 'tape-head');
+    const av = R.h('span', 'tape-av', (c.trader?.name || '?').trim()[0]?.toUpperCase());
+    const who = R.link('tape-who', `/u/${handleOf(c)}`);
+    who.append(R.h('b', null, c.trader?.name || 'Unknown'), R.h('span', null, `@${handleOf(c)}`));
+    const meta = R.link('tape-post', c.url, 'Open the post on X');
+    meta.textContent = `${ago(c.writtenAt)} ↗`;
+    head.append(av, who, meta);
+    row.append(head, stampBox(c));
+    return row;
+  }
+
+  let filter = 'all';
+  let list = [];
+  function renderTape() {
+    const el = $('#tape-list');
+    const rows = list.filter((c) => filter === 'all' || toneOf(c) === filter).slice(0, 24);
+    el.replaceChildren(...(rows.length ? rows.map(tapeRow) : [R.h('p', 'empty', 'Nothing in this bucket right now.')]));
+  }
+  document.querySelectorAll('.filters button').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b));
+      filter = b.dataset.f;
+      renderTape();
+    }));
+
+  async function load() {
+    const [calls, traders] = await Promise.all([json('/api/calls'), json('/api/traders')]);
+    if (traders?.handles) $('#n-traders').textContent = Object.keys(traders.handles).length;
+    if (!calls?.calls) return;
+    list = Object.values(calls.calls).filter((c) => handleOf(c)).sort((a, b) => b.writtenAt.localeCompare(a.writtenAt));
+    const events = list.map((c) => c.events.find((e) => e.type !== 'close')).filter(Boolean);
+    $('#n-calls').textContent = list.length;
+    $('#n-open').textContent = events.filter((e) => e.state === 'open').length;
+    $('#n-exited').textContent = events.filter((e) => e.state === 'exited').length;
+    renderTape();
+
+    // Hero: the newest call that is still live, with the caller's record chip under it.
+    const hero = list.find((c) => toneOf(c) === 'up' || toneOf(c) === 'down') || list[0];
+    if (hero) {
+      const h = handleOf(hero);
+      $('#hero-tweet .tw-head').replaceChildren(R.h('b', null, hero.trader.name), R.h('span', null, `@${h} · ${ago(hero.writtenAt)}`));
+      $('#hero-tweet .tw-av').textContent = hero.trader.name.trim()[0]?.toUpperCase() || '';
+      $('#hero-link').href = hero.url;
+      const box = stampBox(hero);
+      const trader = await json(`/api/handle?h=${h}`);
+      if (trader?.record) {
+        const chips = R.h('div', 'stamp-chips');
+        chips.append(R.traderChip(h, trader));
+        box.append(chips);
+        const demo = R.h('div', 'stamp');
+        demo.append(R.traderChip(h, trader));
+        $('#demo-trader').replaceChildren(demo);
+      }
+      $('#hero-tweet .tw-stamp').replaceChildren(box);
+    }
+    const exited = list.find((c) => toneOf(c) === 'warn');
+    if (exited) $('#demo-call').replaceChildren(stampBox(exited));
+  }
+
+  json('/api/ticker?t=BTC').then((d) => {
+    if (!d?.asset) return;
+    const box = R.h('div', 'stamp');
+    box.append(R.tickerChip(d));
+    $('#demo-ticker').replaceChildren(box);
+  });
+
+  load();
+  setInterval(load, 120e3);
+})();

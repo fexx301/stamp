@@ -1,16 +1,94 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en" data-stamp-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stamp: every crypto call on X, marked to market</title>
-<meta name="description" content="A Chrome extension that stamps live Centaur data under crypto calls on X: the call, its P&L since the post, whether the trader is still in, and their record.">
-<link rel="stylesheet" href="/style.css"></head><body><main>
-<span class="brand">Stamp</span>
-<h1>Every crypto call on your X timeline, marked to market.</h1>
-<p>When one of the 336 traders Centaur tracks on X posts a call, Stamp puts a line under the tweet: what they called, where the price is now, and whether they are still in. Tracked handles get their 30-day record, and cashtags like $BTC show where tracked traders stand. No tab switching. The numbers come live from the <a href="https://docs.centaur.io">Centaur API</a>.</p>
-<form onsubmit="event.preventDefault();const v=this.q.value.trim();if(v)location.href=v.startsWith('$')?'/t/'+v.slice(1):'/u/'+v.replace(/^@/,'')">
-<input name="q" placeholder="@handle or $TICKER" aria-label="Handle or ticker" autocomplete="off"><button>Stamp it</button></form>
-<p class="note">Every result page unfurls on X as a live card, so you can drop it as a reply.</p>
-<h2>Install the extension (2 minutes)</h2>
-<ol><li>Download <a href="https://github.com/fexx301/stamp/releases/latest">stamp-extension.zip</a> and unzip it.</li>
-<li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
-<li>Click <b>Load unpacked</b>, choose the unzipped folder, then open x.com.</li></ol>
-<p class="note">P&amp;L is the price move since each call, not realised profit. Not financial advice.</p>
-</main></body></html>
+<meta name="description" content="A Chrome extension that writes a live receipt under crypto calls on X: what was called, where the price is now, and whether the caller is still in. Powered by Centaur data.">
+<meta property="og:title" content="Stamp: every crypto call on X, marked to market">
+<meta property="og:description" content="The receipt under every call: entry, P&L since the post, still in or exited.">
+<meta property="og:image" content="https://stamp-calls.vercel.app/api/card?t=BTC">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/ext/content.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="home">
+<header class="nav">
+  <a class="logo" href="/"><span class="seal"></span>Stamp</a>
+  <nav><a href="#tape">Live tape</a><a href="#how">How it works</a><a class="btn btn-sm" href="#install">Add to Chrome</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse"></span>Live on <b id="n-traders">336</b> traders Centaur tracks on X</p>
+      <h1>Every crypto call on your timeline, <em>marked to market.</em></h1>
+      <p class="lede">Stamp is a Chrome extension that writes the receipt under the post: what was called, where the price is now, and whether the caller is still in. You never leave X.</p>
+      <div class="cta">
+        <a class="btn" href="#install">Add to Chrome, free</a>
+        <form class="lookup" id="lookup"><input name="q" placeholder="@handle or $TICKER" aria-label="Look up a handle or ticker" autocomplete="off" spellcheck="false"><button aria-label="Look up">→</button></form>
+      </div>
+      <dl class="kpis">
+        <div><dt>Calls read from X this week</dt><dd id="n-calls">…</dd></div>
+        <div><dt>Still open</dt><dd id="n-open">…</dd></div>
+        <div><dt>Exited since posting</dt><dd id="n-exited">…</dd></div>
+      </dl>
+    </div>
+    <div class="hero-demo" aria-label="Example of a stamped post">
+      <article class="tw" id="hero-tweet">
+        <div class="tw-av"></div>
+        <div class="tw-col">
+          <div class="tw-head"><b class="sk sk-name"></b><span class="sk sk-handle"></span></div>
+          <div class="tw-text"><span class="sk"></span><span class="sk"></span><span class="sk short"></span></div>
+          <div class="tw-stamp"></div>
+          <div class="tw-actions"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </article>
+      <p class="caption">The newest call Centaur read from X, stamped live. <a id="hero-link" href="#" target="_blank" rel="noopener">Open the post ↗</a></p>
+    </div>
+  </section>
+
+  <section id="tape" class="tape">
+    <div class="section-head">
+      <h2>Live tape</h2>
+      <p>Calls posted on X in the last few days, marked to market now. Refreshes every two minutes.</p>
+      <div class="filters" role="tablist">
+        <button class="on" data-f="all">All</button><button data-f="up">In profit</button><button data-f="down">Underwater</button><button data-f="warn">Exited</button>
+      </div>
+    </div>
+    <div class="tape-list" id="tape-list" aria-live="polite"></div>
+  </section>
+
+  <section id="how" class="how">
+    <div class="section-head"><h2>Three stamps, one glance</h2><p>Stamp adds them to tweets on x.com as you scroll. Every number comes live from the Centaur API.</p></div>
+    <div class="how-grid">
+      <div class="how-card"><h3>The call</h3><p>When a tracked trader posts a trade, you see the side, the entry, the P&amp;L since that post, and whether they are still in. If they got out, it says <b>Exited</b>.</p><div class="how-demo" id="demo-call"></div></div>
+      <div class="how-card"><h3>The caller</h3><p>Every tweet from one of the traders Centaur tracks shows their 30-day win rate, average return and open calls.</p><div class="how-demo" id="demo-trader"></div></div>
+      <div class="how-card"><h3>The cashtag</h3><p>Any $TICKER in any tweet shows how tracked traders are positioned on it right now, and how each side is doing.</p><div class="how-demo" id="demo-ticker"></div></div>
+    </div>
+    <div class="receipt">
+      <div><h3>Drop the receipt</h3><p>The link button copies a page that unfurls on X as a live card. Reply with it under any call or cashtag. It shows the numbers as of that hour.</p></div>
+      <img src="/api/card?t=BTC" alt="Live card for $BTC: where tracked traders stand" loading="lazy" width="600" height="315">
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="section-head"><h2>Install in a minute</h2><p>Load it straight into Chrome:</p></div>
+    <ol>
+      <li><span>1</span><div><b>Download</b> <a href="https://github.com/fexx301/stamp/releases/latest/download/stamp-extension.zip">stamp-extension.zip</a> and unzip it.</div></li>
+      <li><span>2</span><div>Open <code>chrome://extensions</code> and switch on <b>Developer mode</b>.</div></li>
+      <li><span>3</span><div>Click <b>Load unpacked</b>, pick the unzipped folder, and open x.com.</div></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p><span class="seal"></span>Stamp · Data from the <a href="https://docs.centaur.io">Centaur API</a> · P&amp;L is the price move since each call, not realised profit · Not financial advice</p>
+</footer>
+
+<script src="/ext/core.js"></script>
+<script src="/ext/render.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
