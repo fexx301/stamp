@@ -75,6 +75,10 @@
       $('#hero-tweet .tw-head').replaceChildren(R.h('b', null, hero.trader.name), R.h('span', null, `@${h} · ${ago(hero.writtenAt)}`));
       $('#hero-tweet .tw-av').textContent = hero.trader.name.trim()[0]?.toUpperCase() || '';
       $('#hero-link').href = hero.url;
+      // The post's words stay on X (Centaur's terms), so the mock says so instead of faking them.
+      const quote = R.link('tw-quote', hero.url, 'Read the post on X');
+      quote.append(R.h('span', null, 'The post itself stays on X. Stamp adds only the receipt.'), R.h('b', null, 'Read it ↗'));
+      $('#hero-tweet .tw-text').replaceWith(quote);
       const box = stampBox(hero);
       const trader = await json(`/api/handle?h=${h}`);
       if (trader?.record) {

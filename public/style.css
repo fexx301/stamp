@@ -81,7 +81,10 @@ h1 em { font-style: normal; background: linear-gradient(92deg, #fff 0%, var(--up
 @keyframes sheen { to { background-position: -200% 0; } }
 .tw-stamp { min-height: 46px; }
 .tw-actions { display: flex; justify-content: space-between; max-width: 360px; margin-top: 12px; }
-.tw-actions i { width: 34px; height: 8px; border-radius: 4px; background: #16181c; }
+.tw-actions { color: #71767b; }
+.tw-quote { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 10px 0 4px; padding: 12px 14px; border: 1px dashed #333a42; border-radius: 12px; color: #8b98a5; font-size: 14px; line-height: 1.4; text-decoration: none; transition: border-color .2s, color .2s; }
+.tw-quote b { flex: none; color: #e7e9ea; font-weight: 600; }
+.tw-quote:hover { border-color: #4a5560; color: #aeb8c2; }
 .caption { font-size: 13px; color: var(--faint); margin: 14px 4px 0; }
 .caption a { color: var(--dim); }
 
