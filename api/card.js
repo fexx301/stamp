@@ -11,7 +11,7 @@ const FONTS = [
 
 const BG = '#0a0d12';
 const PAPER = '#f2eee4';
-const INK = { up: '#0b8a57', down: '#d0243c', flat: '#6b7280' };
+const INK = { up: '#0b8a57', down: '#d0243c', flat: '#6b7280', warn: '#b5650d' };
 const GLOW = { up: 'rgba(0,209,139,0.20)', down: 'rgba(255,77,94,0.18)', flat: 'rgba(138,148,166,0.14)' };
 const SCREEN = { up: '#00d18b', down: '#ff4d5e', flat: '#c9d1dc' };
 
@@ -154,7 +154,7 @@ export async function tickerCard(d) {
       line(`SHORT ×${d.short.count}`, signed(d.short.avgReturn), toneOf(d.short.avgReturn)),
     ],
     totals: [line('TRADERS', String(d.traders)), line('LONG SHARE', `${Math.round(lp)}%`)],
-    stamp: rubberStamp(crowd[0], crowd[1], lead >= 70 ? (longSide ? 'up' : 'down') : 'flat'),
+    stamp: rubberStamp(crowd[0], crowd[1], lead >= 70 ? 'warn' : 'flat'), // a crowd is a caution, whichever side
   }));
 }
 
