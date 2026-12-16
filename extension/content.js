@@ -19,15 +19,17 @@
   }
 
   async function stamp(article) {
-    const timeLink = article.querySelector('a[href*="/status/"] time')?.closest('a');
-    const id = C.statusId(timeLink?.getAttribute('href'));
+    // Works on both X frontends: no data-testid or <time> needed, only links and roles.
+    if (article.parentElement?.closest('[role="article"]')) return; // a quoted post inside another
+    const links = [...article.querySelectorAll('a[href^="/"]')];
+    const id = C.statusId(links.find((l) => l.getAttribute('href').includes('/status/'))?.getAttribute('href'));
     const key = id || 'x';
     if (article.dataset.stamp === key) return;
     article.dataset.stamp = key;
     article.querySelector(':scope .stamp')?.remove();
 
-    const handle = C.handleOf(article.querySelector('[data-testid="User-Name"] a[href^="/"]')?.getAttribute('href'));
-    const tags = [...new Set([...article.querySelectorAll('[data-testid="tweetText"] a')]
+    const handle = links.map((l) => C.handleOf(l.getAttribute('href'))).find(Boolean);
+    const tags = [...new Set([...article.querySelectorAll('a')]
       .map((a) => a.textContent.trim())
       .filter((t) => /^\$[A-Za-z][A-Za-z0-9.]{0,11}$/.test(t))
       .map((t) => t.slice(1).toUpperCase()))].slice(0, 3);
@@ -65,7 +67,7 @@
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      document.querySelectorAll('article[data-testid="tweet"]').forEach((a) => stamp(a));
+      document.querySelectorAll('[role="article"]').forEach((a) => stamp(a));
     });
   }
 
@@ -77,7 +79,7 @@
     new MutationObserver(theme).observe(document.body, { attributes: true, attributeFilter: ['style'] });
     setInterval(async () => {
       await refresh();
-      document.querySelectorAll('article[data-stamp]').forEach((a) => delete a.dataset.stamp);
+      document.querySelectorAll('[data-stamp]').forEach((a) => delete a.dataset.stamp);
       scan();
     }, 120e3);
   })();
