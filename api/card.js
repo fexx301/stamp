@@ -62,7 +62,7 @@ function rubberStamp(text, sub, tone) {
 
 function receipt({ title, number, rows, totals, stamp }) {
   return el('div', { position: 'absolute', right: 70, top: 58, width: 390, flexDirection: 'column', transform: 'rotate(1.6deg)' },
-    el('div', { flexDirection: 'column', background: PAPER, color: '#1b1d21', fontFamily: 'Mono', padding: '30px 30px 150px', boxShadow: '0 40px 80px rgba(0,0,0,0.55)', borderRadius: '6px 6px 0 0', position: 'relative' },
+    el('div', { flexDirection: 'column', background: PAPER, color: '#1b1d21', fontFamily: 'Mono', padding: '30px 30px 168px', boxShadow: '0 40px 80px rgba(0,0,0,0.55)', borderRadius: '6px 6px 0 0', position: 'relative' },
       el('div', { justifyContent: 'space-between', fontSize: 17, fontWeight: 800, letterSpacing: 3 }, el('div', {}, title), el('div', { color: '#8a8373' }, number)),
       el('div', { borderTop: '2px dashed #b9b2a3', marginTop: 16, marginBottom: 4 }),
       ...rows,
