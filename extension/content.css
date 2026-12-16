@@ -17,7 +17,7 @@
 /* The call: the line people screenshot. */
 .stamp-call {
   --tone: var(--s-dim);
-  position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+  position: relative; display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; white-space: nowrap;
   padding: 9px 12px 9px 14px; border: 1px solid var(--s-line); border-radius: 12px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 9%, transparent), var(--s-fill) 55%);
   overflow: hidden; transition: border-color 120ms, background-color 120ms;
@@ -28,12 +28,10 @@
 .stamp-call[data-tone='down'] { --tone: var(--s-down); }
 .stamp-call[data-tone='warn'] { --tone: var(--s-warn); }
 
-/* An inked seal: two rings, pressed in on arrival. */
-.stamp-seal {
-  width: 14px; height: 14px; flex: none; border-radius: 50%;
-  border: 2px solid var(--tone); box-shadow: inset 0 0 0 2px transparent, inset 0 0 0 4px color-mix(in srgb, var(--tone) 55%, transparent);
-  animation: stamp-press 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
-}
+/* The Stamp mark, pressed in on arrival; its keystone carries the call's tone. */
+.stamp-seal { display: inline-flex; width: 12px; height: 14px; flex: none; color: var(--s-dim); animation: stamp-press 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.stamp-seal svg { width: 100%; height: 100%; fill: currentColor; }
+.stamp-seal .stamp-key { fill: var(--tone); }
 .stamp-verb { color: var(--s-dim); font-weight: 600; }
 .stamp-side { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 5px; }
 .stamp-side.is-long { color: var(--s-up); background: color-mix(in srgb, var(--s-up) 14%, transparent); }
@@ -48,9 +46,11 @@
   font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--s-warn); border: 1.5px solid var(--s-warn); border-radius: 5px; padding: 0 6px; transform: rotate(-3deg);
 }
-.stamp-meta { color: var(--s-dim); }
+.stamp-call > * { flex: none; }
+.stamp-call > .stamp-meta { flex: 0 1 auto; }
+.stamp-meta { color: var(--s-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .stamp-more { font-size: 11.5px; font-weight: 700; color: var(--s-dim); border: 1px solid var(--s-line); border-radius: 999px; padding: 0 7px; }
-.stamp-brand { margin-left: auto; color: var(--s-dim); font-size: 11px; letter-spacing: 0.04em; opacity: 0.8; }
+.stamp-brand { flex: none; margin-left: auto; color: var(--s-dim); font-size: 11px; letter-spacing: 0.04em; opacity: 0.8; }
 .stamp-brand::after { content: ' ›'; }
 
 /* Record and cashtag chips. */

@@ -17,13 +17,18 @@
     return a;
   }
 
+  // The Stamp mark; its centre keystone takes the call's tone.
+  const MARK = '<svg viewBox="247 214 530 600" aria-hidden="true"><path d="M398,353V240Q398,220 415,230L750,423Q767,433 767,453V566L398,353Z"/><path d="M626,671V784Q626,804 609,794L274,601Q257,591 257,571V458L626,671Z"/><polygon class="stamp-key" points="400,381 566,477 624,643 458,547"/></svg>';
+
   function callRow(handle, call) {
     const e = call.events.find((x) => x.type !== 'close') || call.events[0];
     const p = C.callLine(e);
     const who = (call.trader?.handle || handle || '').replace(/^@/, '').toLowerCase(); // Centaur's own record of who posted it
     const row = link('stamp-call', `${C.API}/u/${who}`, `Stamp: ${p.text}`);
     row.dataset.tone = p.tone;
-    row.append(h('span', 'stamp-seal'));
+    const seal = h('span', 'stamp-seal');
+    seal.innerHTML = MARK;
+    row.append(seal);
     if (p.verb) row.append(h('span', 'stamp-verb', p.verb));
     row.append(h('span', `stamp-side is-${p.side.toLowerCase()}`, p.side), h('span', 'stamp-sym', p.symbol), h('span', 'stamp-at', `@ ${p.at}`));
     if (p.pnl) row.append(h('span', 'stamp-pnl', p.pnl));
