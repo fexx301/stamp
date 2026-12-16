@@ -98,7 +98,8 @@ export async function recentCalls() {
     const id = g.source?.platform === 'X' && g.source.url?.match(/\/status\/(\d+)/)?.[1];
     if (!id || !g.events?.length) continue;
     calls[id] = {
-      trader: g.trader && { id: g.trader.id, name: g.trader.name },
+      trader: g.trader && { id: g.trader.id, name: g.trader.name, handle: g.source.identity?.handle || null },
+      url: g.source.url,
       writtenAt: g.writtenAt,
       events: g.events.map((e) => ({
         type: e.type,

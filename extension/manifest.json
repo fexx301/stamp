@@ -4,15 +4,32 @@
   "short_name": "Stamp",
   "version": "1.0.0",
   "description": "Live Centaur data under crypto calls on X: the call, its P&L since the post, whether the trader is still in, and their record.",
-  "host_permissions": ["https://stamp-calls.vercel.app/*"],
-  "background": { "service_worker": "background.js" },
+  "host_permissions": [
+    "https://stamp-calls.vercel.app/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["core.js", "content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "core.js",
+        "render.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
 }
