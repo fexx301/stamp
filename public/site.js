@@ -10,10 +10,14 @@
   const toneOf = (c) => C.callLine(c.events.find((e) => e.type !== 'close') || c.events[0]).tone;
   const handleOf = (c) => (c.trader?.handle || '').replace(/^@/, '').toLowerCase();
 
+  let known = {}; // tracked X handles, filled by load()
   $('#lookup').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = e.target.q.value.trim();
-    if (v) location.href = v.startsWith('$') ? `/t/${encodeURIComponent(v.slice(1))}` : `/u/${encodeURIComponent(v.replace(/^@/, ''))}`;
+    if (!v) return;
+    // A bare word is a handle if Centaur tracks it, otherwise a ticker ("btc" means $BTC).
+    const asTicker = v.startsWith('$') || (!v.startsWith('@') && !known[v.toLowerCase()]);
+    location.href = asTicker ? `/t/${encodeURIComponent(v.replace(/^\$/, ''))}` : `/u/${encodeURIComponent(v.replace(/^@/, ''))}`;
   });
 
   function stampBox(c) {
@@ -52,7 +56,10 @@
 
   async function load() {
     const [calls, traders] = await Promise.all([json('/api/calls'), json('/api/traders')]);
-    if (traders?.handles) $('#n-traders').textContent = Object.keys(traders.handles).length;
+    if (traders?.handles) {
+      known = traders.handles;
+      $('#n-traders').textContent = Object.keys(known).length;
+    }
     if (!calls?.calls) return;
     list = Object.values(calls.calls).filter((c) => handleOf(c)).sort((a, b) => b.writtenAt.localeCompare(a.writtenAt));
     const events = list.map((c) => c.events.find((e) => e.type !== 'close')).filter(Boolean);
