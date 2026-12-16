@@ -9,6 +9,19 @@
   };
   const toneOf = (c) => C.callLine(c.events.find((e) => e.type !== 'close') || c.events[0]).tone;
   const handleOf = (c) => (c.trader?.handle || '').replace(/^@/, '').toLowerCase();
+  // The caller's real X picture, falling back to their initial if it fails to load.
+  function avatar(el, c) {
+    const initial = (c.trader?.name || '?').trim()[0]?.toUpperCase() || '?';
+    el.textContent = initial;
+    const src = c.trader?.avatarUrl;
+    if (!src) return el;
+    const img = new Image();
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => el.replaceChildren(img);
+    img.src = src.replace('_normal.', '_bigger.');
+    return el;
+  }
 
   let known = {}; // tracked X handles, filled by load()
   $('#lookup').addEventListener('submit', (e) => {
@@ -30,7 +43,7 @@
     const row = R.h('article', 'tape-row');
     row.dataset.tone = toneOf(c);
     const head = R.h('div', 'tape-head');
-    const av = R.h('span', 'tape-av', (c.trader?.name || '?').trim()[0]?.toUpperCase());
+    const av = avatar(R.h('span', 'tape-av'), c);
     const who = R.link('tape-who', `/u/${handleOf(c)}`);
     who.append(R.h('b', null, c.trader?.name || 'Unknown'), R.h('span', null, `@${handleOf(c)}`));
     const meta = R.link('tape-post', c.url, 'Open the post on X');
@@ -73,7 +86,7 @@
     if (hero) {
       const h = handleOf(hero);
       $('#hero-tweet .tw-head').replaceChildren(R.h('b', null, hero.trader.name), R.h('span', null, `@${h} · ${ago(hero.writtenAt)}`));
-      $('#hero-tweet .tw-av').textContent = hero.trader.name.trim()[0]?.toUpperCase() || '';
+      avatar($('#hero-tweet .tw-av'), hero);
       $('#hero-link').href = hero.url;
       // The post's words stay on X (Centaur's terms), so the mock says so instead of faking them.
       const quote = R.link('tw-quote', hero.url, 'Read the post on X');
