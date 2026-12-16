@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "mkdir -p public/ext && cp extension/core.js extension/render.js extension/content.css public/ext/",
+    "build": "mkdir -p public/ext && cp extension/core.js extension/render.js extension/content.css assets/JetBrainsMono-500.ttf assets/JetBrainsMono-800.ttf public/ext/",
     "test": "node --test"
   },
   "engines": {

@@ -1,9 +1,12 @@
 :root {
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --bg: #06080c; --bg2: #0c1017; --fg: #eef1f5; --dim: #8a94a6; --faint: #5b6577;
   --line: rgba(238, 241, 245, 0.09); --line2: rgba(238, 241, 245, 0.16);
   --up: #00d18b; --down: #ff4d5e; --warn: #ffb224; --accent: #00d18b;
   --r: 16px;
 }
+@font-face { font-family: "JetBrains Mono"; src: url(/ext/JetBrainsMono-500.ttf) format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/ext/JetBrainsMono-800.ttf) format("truetype"); font-weight: 800; font-display: swap; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -38,9 +41,9 @@ a { color: inherit; }
   display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px;
   border-radius: 999px; background: var(--fg); color: var(--bg) !important; font-weight: 750; text-decoration: none;
   border: 0; cursor: pointer; transition: transform 120ms, box-shadow 120ms;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 8px 30px rgba(0, 209, 139, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 36px rgba(0, 209, 139, 0.28); }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
 .btn-sm { height: 34px; padding: 0 14px; font-size: 13.5px; box-shadow: none; }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
@@ -49,10 +52,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 72px 0 96px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 6px 12px 6px 10px; border: 1px solid var(--line2); border-radius: 999px; font-size: 13px; color: var(--dim); }
 .eyebrow b { color: var(--fg); }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 0 rgba(0, 209, 139, 0.6); animation: pulse 2s infinite; }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--up); }
 @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(0, 209, 139, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 209, 139, 0); } }
 h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 820; margin: 0 0 22px; text-wrap: balance; }
-h1 em { font-style: normal; background: linear-gradient(92deg, #fff 0%, var(--up) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 em { font-style: normal; color: var(--up); }
 .lede { font-size: 19px; color: var(--dim); max-width: 520px; margin: 0 0 32px; text-wrap: pretty; }
 .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .lookup { display: flex; height: 46px; border: 1px solid var(--line2); border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.03); transition: border-color 120ms; }
@@ -63,7 +66,7 @@ h1 em { font-style: normal; background: linear-gradient(92deg, #fff 0%, var(--up
 .kpis { display: flex; gap: 36px; margin: 44px 0 0; padding: 0; }
 .kpis div { margin: 0; }
 .kpis dt { font-size: 12.5px; color: var(--faint); margin-bottom: 2px; }
-.kpis dd { margin: 0; font-size: 30px; font-weight: 780; letter-spacing: -0.02em; }
+.kpis dd { margin: 0; font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
 
 /* Hero tweet, styled after X's dark theme. */
 .hero-demo { position: relative; }
@@ -167,7 +170,25 @@ td:last-child, th:last-child { text-align: right; font-weight: 750; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* On the site the source is already named, so the in-stamp tag only causes wrapping. */
-.tape-row .stamp-brand, .how-demo .stamp-brand { display: none; }
+.tape-row .stamp-brand, .how-demo .stamp-brand, .hero-demo .stamp-brand { display: none; }
 .hero-demo .tw { padding: 22px 22px 16px; }
 .hero-demo .stamp { font-size: 14px; }
 .hero-demo .stamp-pnl { font-size: 16px; }
+
+/* Numbers, prices, tickers and times in the receipt's typewriter face, as on the share cards. */
+.eyebrow, .kpis dt, .tape-post, .stats b, td, th, h2.sub { font-family: var(--mono); }
+.eyebrow, .kpis dt, h2.sub, th { letter-spacing: 0.02em; }
+.tape-row .stamp-sym, .tape-row .stamp-at, .tape-row .stamp-pnl, .tape-row .stamp-side,
+.hero-demo .stamp-sym, .hero-demo .stamp-at, .hero-demo .stamp-pnl, .hero-demo .stamp-side,
+.how-demo .stamp-chip b, .tape-row .stamp-more { font-family: var(--mono); letter-spacing: -0.01em; }
+
+/* Share pages: who it is, and the same side pills as the stamp. */
+.who { display: flex; align-items: center; gap: 18px; margin-top: 28px; }
+.who h1 { margin: 0; }
+.pic { position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #1b222d; color: #c6cdd7; font-weight: 800; font-size: 24px; box-shadow: 0 0 0 1px var(--line2); }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.side { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 5px; margin-right: 6px; }
+.side.is-long { color: var(--up); background: rgba(0, 209, 139, 0.14); }
+.side.is-short { color: var(--down); background: rgba(255, 77, 94, 0.14); }
+td a { color: var(--fg); text-decoration: none; font-weight: 800; }
+td a:hover { text-decoration: underline; }
