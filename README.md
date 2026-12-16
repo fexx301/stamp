@@ -20,6 +20,7 @@ A trader posts "long BTC here" and 40,000 people read it. None of them can see, 
 Click any stamp to open the full page. The link button copies a receipt URL that **unfurls on X as a live image card**, so you can reply with it under a call:
 
 ![Live card for $BTC](docs/card-btc.png)
+![Live card for a trader](docs/card-trader.png)
 
 ## How Centaur data drives it
 
