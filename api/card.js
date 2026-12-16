@@ -9,6 +9,7 @@ const FONTS = [
   { name: 'Mono', data: font('JetBrainsMono-800.ttf'), weight: 800 },
 ];
 
+const MARK = `data:image/png;base64,${font('mark.png').toString('base64')}`;
 const BG = '#0a0d12';
 const PAPER = '#f2eee4';
 const INK = { up: '#0b8a57', down: '#d0243c', flat: '#6b7280', warn: '#b5650d' };
@@ -79,8 +80,7 @@ function frame(tone, left, right) {
 
 function brand() {
   return el('div', { alignItems: 'center', fontFamily: 'Mono', fontSize: 18, letterSpacing: 4, color: '#8a94a6' },
-    el('div', { width: 22, height: 22, borderRadius: 11, border: '4px solid #00d18b', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-      el('div', { width: 8, height: 8, borderRadius: 4, background: '#00d18b' })),
+    img(MARK, { width: 28, height: 32, marginRight: 14 }),
     el('div', { fontWeight: 800, color: '#eef1f5' }, 'STAMP'),
     el('div', { marginLeft: 12 }, '· CALLS MARKED TO MARKET'));
 }
