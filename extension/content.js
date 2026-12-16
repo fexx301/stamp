@@ -82,10 +82,14 @@
     scan();
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
     new MutationObserver(theme).observe(document.body, { attributes: true, attributeFilter: ['style'] });
-    setInterval(async () => {
+    // Re-read every 2 minutes; if the first load failed (offline, slow network), retry after 10 s instead.
+    const next = () => setTimeout(tick, Object.keys(tracked).length ? 120e3 : 10e3);
+    const tick = async () => {
       await refresh();
       document.querySelectorAll('[data-stamp]').forEach((a) => delete a.dataset.stamp);
       scan();
-    }, 120e3);
+      next();
+    };
+    next();
   })();
 })();
