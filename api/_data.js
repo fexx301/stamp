@@ -58,9 +58,7 @@ export async function handleCard(handle) {
 export async function tickerCard(ticker) {
   const t = ticker.replace(/^\$/, '').toUpperCase();
   const found = await centaur('/assets', { search: t, limit: 20 });
-  const matches = found.results.filter((a) => a.symbol?.toUpperCase() === t);
-  // Prefer crypto on a cashtag: CT's $SOL is the coin, not a stock with the same ticker.
-  const a = matches.find((m) => m.resolvedAssetClass === 'crypto') || matches[0];
+  const a = pickAsset(found.results, t);
   if (!a) return null;
   const open = await centaurAll('/positions/open', { assetIds: a.id, limit: 200 }, 3);
   const side = (d) => {
@@ -87,6 +85,20 @@ export function sincePost(e, current) {
   if (!e.price || current === null || current === undefined) return null;
   const move = (current / e.price - 1) * 100;
   return pct(e.direction === 'short' ? -move : move);
+}
+
+// Prefer crypto on a cashtag: CT's $SOL is the coin, not a stock with the same ticker.
+export function pickAsset(results, ticker) {
+  const matches = results.filter((a) => a.symbol?.toUpperCase() === ticker);
+  return matches.find((m) => m.resolvedAssetClass === 'crypto') || matches[0] || null;
+}
+
+// The verdict on one call: closed in the post, still open (marked from the post's price), exited since, or unknown.
+export function markCall(e, position, listComplete) {
+  if (e.type === 'close') return { state: 'closed' };
+  if (position) return { state: 'open', currentPrice: position.currentPrice, sincePost: sincePost(e, position.currentPrice), positionReturn: pct(position.currentReturnPercentage) };
+  // A position missing from a truncated list might still be open, so don't claim an exit.
+  return { state: listComplete ? 'exited' : 'unknown' };
 }
 
 // X status ID -> the call Centaur read from that post, with its live state.
@@ -117,11 +129,7 @@ export async function recentCalls() {
   const live = Object.fromEntries(open.results.map((p) => [p.id, p]));
   for (const c of Object.values(calls)) {
     for (const e of c.events) {
-      const p = live[e.positionId];
-      if (e.type === 'close') e.state = 'closed';
-      else if (p) Object.assign(e, { state: 'open', currentPrice: p.currentPrice, sincePost: sincePost(e, p.currentPrice), positionReturn: pct(p.currentReturnPercentage) });
-      // A position missing from a truncated list might still be open, so don't claim an exit.
-      else e.state = open.complete ? 'exited' : 'unknown';
+      Object.assign(e, markCall(e, live[e.positionId], open.complete));
     }
   }
   return { calls, count: Object.keys(calls).length };
