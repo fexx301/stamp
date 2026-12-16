@@ -103,7 +103,7 @@ export async function traderCard(d) {
   const rows = d.open.slice(0, 5).map((p) => line(`${p.direction === 'long' ? 'LONG ' : 'SHORT'} ${p.symbol}`, signed(p.currentReturn), toneOf(p.currentReturn)));
   if (d.open.length > 5) rows.push(el('div', { marginTop: 10, fontSize: 17, color: '#8a8373' }, `+ ${d.open.length - 5} more open`));
   if (!rows.length) rows.push(el('div', { marginTop: 14, fontSize: 19, color: '#8a8373' }, 'NO OPEN CALLS'));
-  const verdict = r.avgReturn === null ? ['NO RECORD', 'NOT ENOUGH CALLS'] : r.avgReturn >= 0 ? ['IN THE GREEN', '30-DAY RECORD'] : ['IN THE RED', '30-DAY RECORD'];
+  const verdict = r.avgReturn === null ? ['NO RECORD', 'NOT ENOUGH CALLS'] : r.avgReturn > 0 ? ['IN THE GREEN', '30-DAY RECORD'] : r.avgReturn < 0 ? ['IN THE RED', '30-DAY RECORD'] : ['FLAT', '30-DAY RECORD'];
   return frame(tone, [
     brand(),
     el('div', { alignItems: 'center', marginTop: 46 },
