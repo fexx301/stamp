@@ -10,15 +10,16 @@ test('sincePost marks long and short from the post price', () => {
 });
 
 test('markCall: an add is judged from its own post price, not the original entry', () => {
-  const m = markCall({ type: 'increase', direction: 'long', price: 44789 }, { currentPrice: 43810, currentReturnPercentage: -46.4 }, true);
+  const m = markCall({ type: 'increase', direction: 'long', price: 44789, positionId: 7 }, { currentPrice: 43810, currentReturnPercentage: -46.4 }, true);
   assert.equal(m.state, 'open');
   assert.equal(m.sincePost, -2.2);
   assert.equal(m.positionReturn, -46.4);
 });
 
 test('markCall: exited only when the open-position list was read in full', () => {
-  assert.equal(markCall({ type: 'open', direction: 'long', price: 1 }, undefined, true).state, 'exited');
-  assert.equal(markCall({ type: 'open', direction: 'long', price: 1 }, undefined, false).state, 'unknown');
+  assert.equal(markCall({ type: 'open', direction: 'long', price: 1, positionId: 7 }, undefined, true).state, 'exited');
+  assert.equal(markCall({ type: 'open', direction: 'long', price: 1, positionId: 7 }, undefined, false).state, 'unknown');
+  assert.equal(markCall({ type: 'open', direction: 'long', price: 1, positionId: null }, undefined, true).state, 'unknown');
   assert.equal(markCall({ type: 'close', direction: 'long', price: 1 }, { currentPrice: 2 }, true).state, 'closed');
 });
 

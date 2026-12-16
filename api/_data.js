@@ -96,6 +96,7 @@ export function pickAsset(results, ticker) {
 // The verdict on one call: closed in the post, still open (marked from the post's price), exited since, or unknown.
 export function markCall(e, position, listComplete) {
   if (e.type === 'close') return { state: 'closed' };
+  if (!e.positionId) return { state: 'unknown' }; // nothing to look up, so no exit can be claimed
   if (position) return { state: 'open', currentPrice: position.currentPrice, sincePost: sincePost(e, position.currentPrice), positionReturn: pct(position.currentReturnPercentage) };
   // A position missing from a truncated list might still be open, so don't claim an exit.
   return { state: listComplete ? 'exited' : 'unknown' };
@@ -125,11 +126,14 @@ export async function recentCalls() {
     if (g.trader?.id) traderIds.add(g.trader.id);
   }
   const ids = [...traderIds].slice(0, 200);
+  const queried = new Set(ids);
   const open = ids.length ? await centaurAll('/positions/open', { traderIds: ids, limit: 200 }, 5) : { results: [], complete: true };
   const live = Object.fromEntries(open.results.map((p) => [p.id, p]));
   for (const c of Object.values(calls)) {
+    // A trader past the 200-ID cutoff was never asked about, so their calls can't be called exited.
+    const complete = open.complete && queried.has(c.trader?.id);
     for (const e of c.events) {
-      Object.assign(e, markCall(e, live[e.positionId], open.complete));
+      Object.assign(e, markCall(e, live[e.positionId], complete));
     }
   }
   return { calls, count: Object.keys(calls).length };
