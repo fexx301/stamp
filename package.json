@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "mkdir -p public/ext && cp extension/core.js extension/render.js extension/content.css assets/JetBrainsMono-500.ttf assets/JetBrainsMono-800.ttf public/ext/",
+    "build": "mkdir -p public/ext && cp extension/core.js extension/render.js extension/content.css assets/JetBrainsMono-500.ttf assets/JetBrainsMono-800.ttf public/ext/ && rm -f public/stamp-extension.zip && python3 -m zipfile -c public/stamp-extension.zip extension",
     "test": "node --test"
   },
   "engines": {

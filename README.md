@@ -97,7 +97,7 @@ curl -s localhost:3000/api/calls | head -c 400
 
 ### Load the extension
 
-1. Download `stamp-extension.zip` from [Releases](https://github.com/fexx301/stamp/releases/latest) and unzip it. From a clone, you can use the `extension/` folder directly.
+1. Download [`stamp-extension.zip`](https://stamp-calls.vercel.app/stamp-extension.zip) and unzip it. From a clone, you can use the `extension/` folder directly.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Click **Load unpacked**, choose the folder, and open x.com. Visit a tracked trader such as `x.com/thinkingusd`, or search `$BTC`.
 
