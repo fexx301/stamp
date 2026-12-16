@@ -45,7 +45,7 @@ export default async function handler(req, res) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${esc(card)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:image" content="${esc(card)}">
 <link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head><body><main class="share">
-<a class="logo" href="/"><span class="seal"></span>Stamp</a>
+<a class="logo" href="/"><img class="mark" src="/mark.svg" alt="">Stamp</a>
 ${d.kind === 'trader' ? traderBody(d) : tickerBody(d)}
 <div class="share-actions"><button class="btn-ghost" onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copied'">Copy receipt link</button>${d.kind === 'trader' ? `<a class="btn-ghost" href="https://x.com/${esc(d.trader.handle)}">@${esc(d.trader.handle)} on X ↗</a>` : ''}<a class="btn-ghost" href="/#install">Get Stamp for Chrome</a></div>
 <img class="card" src="${esc(card)}" alt="Share card" width="1200" height="630">

@@ -21,10 +21,7 @@ a { color: inherit; }
 ::selection { background: rgba(0, 209, 139, 0.3); }
 
 /* Brand */
-.seal {
-  display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; margin-right: 8px;
-  border: 3px solid var(--accent); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 9px var(--accent);
-}
+.mark { height: 22px; width: auto; vertical-align: -5px; margin-right: 10px; }
 .logo { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; }
 
 /* Nav */
@@ -130,7 +127,7 @@ section { padding: 72px 0; border-top: 1px solid var(--line); }
 code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #151a22; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; }
 
 footer { max-width: 1120px; margin: 0 auto; padding: 36px 24px 56px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
-footer .seal { width: 14px; height: 14px; border-width: 2px; box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 6px var(--accent); }
+footer .mark { height: 15px; vertical-align: -3px; margin-right: 8px; }
 
 /* Share pages (/u/handle, /t/TICKER) */
 .share { max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; }
