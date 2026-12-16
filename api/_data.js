@@ -20,7 +20,7 @@ async function symbols(assetIds) {
 
 export async function handleCard(handle) {
   const h = handle.replace(/^@/, '').toLowerCase();
-  const found = await centaur('/traders', { search: h, sourcePlatforms: 'X', limit: 20 });
+  const found = await centaur('/traders', { search: h, sourcePlatforms: 'X', limit: 200 }); // fuzzy search: short handles rank low
   const t = found.results.find((r) => r.source?.handle?.replace(/^@/, '').toLowerCase() === h);
   if (!t) return null;
   const [stats, open] = await Promise.all([
