@@ -25,3 +25,8 @@ test('ticker line leads with the majority side', () => {
   const d = { asset: { symbol: 'BTC' }, longPct: 21.2, traders: 9, long: { avgReturn: -2 }, short: { avgReturn: 3 } };
   assert.match(C.tickerLine(d).text, /78.8% short/);
 });
+
+test('a cashtag with no open calls reads as none, not as 100% short', () => {
+  const d = { asset: { symbol: 'PEPE' }, long: { count: 0, avgReturn: null }, short: { count: 0, avgReturn: null }, longPct: null, traders: 0 };
+  assert.equal(C.tickerLine(d).text, '$PEPE: no open calls from tracked traders');
+});

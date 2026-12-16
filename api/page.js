@@ -20,7 +20,7 @@ ${d.openComplete ? '' : '<p class="note">Showing the first 400 open calls.</p>'}
 function tickerBody(d) {
   return `<h1>$${esc(d.asset.symbol)} <span>${esc(d.asset.name)}</span></h1>
 <div class="stats"><div><b class="up">${d.long.count}</b>long · avg <span class="${tone(d.long.avgReturn)}">${signed(d.long.avgReturn)}</span></div><div><b class="down">${d.short.count}</b>short · avg <span class="${tone(d.short.avgReturn)}">${signed(d.short.avgReturn)}</span></div><div><b>${d.traders}</b>tracked traders in it</div></div>
-<div class="bar"><i style="width:${d.longPct ?? 0}%"></i></div><p>${d.longPct ?? 0}% of open calls are long.</p>`;
+${d.longPct === null ? '<p>No tracked trader has an open call on it right now.</p>' : `<div class="bar"><i style="width:${d.longPct}%"></i></div><p>${d.longPct}% of open calls are long.</p>`}`;
 }
 
 export default async function handler(req, res) {

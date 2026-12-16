@@ -53,7 +53,11 @@
 
   function tickerChip(d) {
     const a = link('stamp-chip', `${C.API}/t/${d.asset.symbol}`, `Stamp: ${C.tickerLine(d).text}`);
-    const longLead = (d.longPct ?? 0) >= 50;
+    if (d.longPct === null) {
+      a.append(h('b', null, `$${d.asset.symbol}`), h('span', null, 'no open calls'));
+      return a;
+    }
+    const longLead = d.longPct >= 50;
     a.append(h('b', null, `$${d.asset.symbol}`), meter(d.longPct, 'is-split'));
     a.append(h('b', longLead ? 'is-up' : 'is-down', `${Math.round(longLead ? d.longPct : 100 - d.longPct)}% ${longLead ? 'long' : 'short'}`));
     a.append(h('i', 'stamp-sep'), h('span', null, `${d.traders} traders`));

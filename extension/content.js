@@ -48,9 +48,10 @@
     if (call) box.append(callRow(handle, call));
     const chips = h('div', 'stamp-chips');
     if (trader?.record) chips.append(traderChip(handle, trader));
-    for (const t of tickers) if (t?.asset) chips.append(tickerChip(t));
+    const priced = tickers.filter((t) => t?.asset && t.longPct !== null); // a cashtag nobody tracked is in adds noise
+    for (const t of priced) chips.append(tickerChip(t));
     if (chips.children.length) {
-      const share = trader?.record ? `${C.API}/u/${handle}` : `${C.API}/t/${tickers.find((t) => t?.asset)?.asset.symbol}`;
+      const share = trader?.record ? `${C.API}/u/${handle}` : `${C.API}/t/${priced[0]?.asset.symbol}`;
       chips.append(copyButton(share));
       box.append(chips);
     }

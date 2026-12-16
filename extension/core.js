@@ -27,6 +27,7 @@
   }
 
   function tickerLine(d) {
+    if (d.longPct === null) return { text: `$${d.asset.symbol}: no open calls from tracked traders`, tone: 'flat' };
     const lead = d.longPct >= 50 ? `${d.longPct}% long` : `${Math.round((100 - d.longPct) * 10) / 10}% short`;
     return { text: `$${d.asset.symbol}: ${lead} · ${d.traders} traders · longs ${signed(d.long.avgReturn)}, shorts ${signed(d.short.avgReturn)}`, tone: 'flat' };
   }

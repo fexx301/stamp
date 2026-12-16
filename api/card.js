@@ -127,24 +127,25 @@ export async function traderCard(d) {
 }
 
 export async function tickerCard(d) {
-  const lp = d.longPct ?? 0;
+  const none = d.longPct === null; // an asset Centaur knows, with no open calls on it
+  const lp = d.longPct ?? 50;
   const longSide = lp >= 50;
   const lead = Math.round(longSide ? lp : 100 - lp);
-  const crowd = lead >= 70 ? [`CROWDED ${longSide ? 'LONG' : 'SHORT'}`, `${lead}% ON ONE SIDE`] : ['SPLIT', 'NO CLEAR CROWD'];
+  const crowd = none ? ['NO OPEN CALLS', 'NOBODY TRACKED IS IN'] : lead >= 70 ? [`CROWDED ${longSide ? 'LONG' : 'SHORT'}`, `${lead}% ON ONE SIDE`] : ['SPLIT', 'NO CLEAR CROWD'];
   const winner = (d.long.avgReturn ?? 0) >= (d.short.avgReturn ?? 0) ? 'up' : 'down';
   const pic = await dataUri(d.asset.logoUrl);
   const sideLine = (side, s) => `the ${side} are ${s.avgReturn === null ? 'unpriced' : `${s.avgReturn >= 0 ? 'up' : 'down'} ${Math.abs(Math.round(s.avgReturn * 10) / 10)}%`}`;
-  return frame(winner, [
+  return frame(none ? 'flat' : winner, [
     brand(),
     el('div', { alignItems: 'center', marginTop: 46 },
       avatar(pic, d.asset.symbol, 78),
       el('div', { flexDirection: 'column', marginLeft: 20 },
         el('div', { fontSize: 44, fontWeight: 800, letterSpacing: -0.5 }, `$${d.asset.symbol}`),
         el('div', { fontFamily: 'Mono', fontSize: 21, color: '#8a94a6', marginTop: 2 }, `${d.asset.name} · ${d.traders} tracked traders`))),
-    headline(`${lead}%`, SCREEN[longSide ? 'up' : 'down'], `of tracked traders are ${longSide ? 'long' : 'short'}.`),
-    el('div', { marginTop: 20, fontFamily: 'Mono', fontSize: 21, color: '#8a94a6' }, `${sideLine('longs', d.long)}, ${sideLine('shorts', d.short)}`),
-    el('div', { marginTop: 22, width: 560, height: 12, borderRadius: 6, background: SCREEN.down },
-      el('div', { width: `${lp}%`, height: 12, borderRadius: 6, background: SCREEN.up })),
+    none ? headline(null, null, 'No tracked trader has an open call on it.') : headline(`${lead}%`, SCREEN[longSide ? 'up' : 'down'], `of tracked traders are ${longSide ? 'long' : 'short'}.`),
+    el('div', { marginTop: 20, fontFamily: 'Mono', fontSize: 21, color: '#8a94a6' }, none ? 'zero open positions right now' : `${sideLine('longs', d.long)}, ${sideLine('shorts', d.short)}`),
+    el('div', { marginTop: 22, width: 560, height: 12, borderRadius: 6, background: none ? '#2a303b' : SCREEN.down },
+      el('div', { width: `${none ? 0 : lp}%`, height: 12, borderRadius: 6, background: SCREEN.up })),
     footer(`stamp-calls.vercel.app/t/${d.asset.symbol}`),
   ], receipt({
     title: 'POSITIONING',
@@ -153,8 +154,8 @@ export async function tickerCard(d) {
       line(`LONG  ×${d.long.count}`, signed(d.long.avgReturn), toneOf(d.long.avgReturn)),
       line(`SHORT ×${d.short.count}`, signed(d.short.avgReturn), toneOf(d.short.avgReturn)),
     ],
-    totals: [line('TRADERS', String(d.traders)), line('LONG SHARE', `${Math.round(lp)}%`)],
-    stamp: rubberStamp(crowd[0], crowd[1], lead >= 70 ? 'warn' : 'flat'), // a crowd is a caution, whichever side
+    totals: [line('TRADERS', String(d.traders)), line('LONG SHARE', none ? 'n/a' : `${Math.round(lp)}%`)],
+    stamp: rubberStamp(crowd[0], crowd[1], !none && lead >= 70 ? 'warn' : 'flat'), // a crowd is a caution, whichever side
   }));
 }
 
