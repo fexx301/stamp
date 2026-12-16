@@ -76,7 +76,11 @@
     b.setAttribute('aria-label', 'Copy receipt link');
     b.addEventListener('click', async (ev) => {
       ev.preventDefault();
-      await navigator.clipboard.writeText(url);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        return window.open(url, '_blank', 'noopener'); // clipboard blocked: open the receipt instead
+      }
       b.innerHTML = ICON_DONE;
       b.classList.add('is-done');
       setTimeout(() => { b.innerHTML = ICON_LINK; b.classList.remove('is-done'); }, 1600);
