@@ -5,10 +5,13 @@ const signed = (n) => (n === null || n === undefined ? 'n/a' : `${n > 0 ? '+' : 
 const price = (n) => (n === null || n === undefined ? '?' : n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 1 ? String(+n.toFixed(2)) : String(+n.toPrecision(3)));
 const tone = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
 
+// The picture with the initial behind it, so a broken image still shows something.
+const pic = (src, name) => `<span class="pic">${esc(String(name || '?').trim()[0]?.toUpperCase())}${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+
 function traderBody(d) {
   const r = d.record;
-  const rows = d.open.map((p) => `<tr><td>${esc(p.direction.toUpperCase())} ${esc(p.symbol)}</td><td>${esc(p.openAt.slice(0, 10))}</td><td>${price(p.openPrice)}</td><td class="${tone(p.currentReturn)}">${signed(p.currentReturn)}</td></tr>`).join('');
-  return `<h1>${esc(d.trader.name)} <span>@${esc(d.trader.handle)}</span></h1>
+  const rows = d.open.map((p) => `<tr><td><span class="side is-${p.direction === 'short' ? 'short' : 'long'}">${esc(p.direction.toUpperCase())}</span> <a href="/t/${encodeURIComponent(p.symbol)}">${esc(p.symbol)}</a></td><td>${esc(p.openAt.slice(0, 10))}</td><td>${price(p.openPrice)}</td><td class="${tone(p.currentReturn)}">${signed(p.currentReturn)}</td></tr>`).join('');
+  return `<div class="who">${pic(d.trader.avatarUrl, d.trader.name)}<h1>${esc(d.trader.name)} <span>@${esc(d.trader.handle)}</span></h1></div>
 <div class="stats"><div><b>${r.winRate ?? 'n/a'}${r.winRate === null ? '' : '%'}</b>30D win rate</div><div><b class="${tone(r.avgReturn)}">${signed(r.avgReturn)}</b>30D avg return</div><div><b>${r.scored ?? 'n/a'}</b>scored calls</div></div>
 <h2 class="sub">${d.open.length} open call${d.open.length === 1 ? '' : 's'}, live P&amp;L</h2>
 <table><tr><th>Call</th><th>Opened</th><th>Entry</th><th>Now</th></tr>${rows || '<tr><td colspan="4">No open calls</td></tr>'}</table>
@@ -17,7 +20,7 @@ ${d.openComplete ? '' : '<p class="note">Showing the first 400 open calls.</p>'}
 }
 
 function tickerBody(d) {
-  return `<h1>$${esc(d.asset.symbol)} <span>${esc(d.asset.name)}</span></h1>
+  return `<div class="who">${pic(d.asset.logoUrl, d.asset.symbol)}<h1>$${esc(d.asset.symbol)} <span>${esc(d.asset.name)}</span></h1></div>
 <div class="stats"><div><b class="up">${d.long.count}</b>long · avg <span class="${tone(d.long.avgReturn)}">${signed(d.long.avgReturn)}</span></div><div><b class="down">${d.short.count}</b>short · avg <span class="${tone(d.short.avgReturn)}">${signed(d.short.avgReturn)}</span></div><div><b>${d.traders}</b>tracked traders in it</div></div>
 ${d.longPct === null ? '<p>No tracked trader has an open call on it right now.</p>' : `<div class="bar"><i style="width:${d.longPct}%"></i></div><p>${d.longPct}% of open calls are long.</p>`}`;
 }
