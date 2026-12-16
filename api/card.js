@@ -163,7 +163,7 @@ export async function render(d) {
     width: 1200,
     height: 630,
     fonts: FONTS,
-    headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+    headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400' },
   });
 }
 

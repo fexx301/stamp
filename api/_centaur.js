@@ -38,7 +38,7 @@ export async function centaurAll(path, params, pages = 3) {
 export function send(res, status, body, maxAge = 300) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   // The CDN cache bounds Centaur load by unique URLs, not by users.
-  res.setHeader('Cache-Control', status === 200 ? `public, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}` : 'no-store');
+  res.setHeader('Cache-Control', status === 200 ? `public, s-maxage=${maxAge}, stale-while-revalidate=86400` : 'no-store');
   res.status(status).json(body);
 }
 

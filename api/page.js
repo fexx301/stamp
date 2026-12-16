@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const card = `${host}/api/card?${u ? `u=${encodeURIComponent(u)}` : `t=${encodeURIComponent(t)}`}&h=${new Date().toISOString().slice(0, 13)}`;
   const title = d.kind === 'trader' ? `${d.trader.name} (@${d.trader.handle}): calls marked to market` : `$${d.asset.symbol}: where tracked traders stand`;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
   res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · Stamp</title>
 <meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${esc(card)}">
