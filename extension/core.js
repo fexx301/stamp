@@ -6,7 +6,17 @@
   const price = (n) => (n === null || n === undefined ? '?' : n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 1 ? +n.toFixed(2) + '' : +n.toPrecision(3) + '');
 
   const statusId = (href) => (String(href || '').match(/\/status\/(\d+)/) || [])[1] || null;
-  const handleOf = (href) => (String(href || '').match(/^\/(\w{1,15})$/) || [])[1]?.toLowerCase() || null;
+  // X's own top-level routes look like profile links; never take one for a handle.
+  const RESERVED = new Set(['home', 'explore', 'search', 'notifications', 'messages', 'chat', 'i', 'grok', 'settings', 'compose', 'jobs', 'communities', 'premium', 'tos', 'privacy', 'login', 'signup', 'logout']);
+  const handleOf = (href) => {
+    const h = (String(href || '').match(/^\/(\w{1,15})$/) || [])[1]?.toLowerCase();
+    return h && !RESERVED.has(h) ? h : null;
+  };
+  // The post's own permalink names its author, even on a repost where the reposter's link comes first.
+  const authorOf = (href) => {
+    const h = (String(href || '').match(/^\/(\w{1,15})\/status\/\d+/) || [])[1]?.toLowerCase();
+    return h && !RESERVED.has(h) ? h : null;
+  };
 
   // Structured so the stamp can style each part; `text` is the same thing as one line.
   function callLine(e) {
@@ -32,7 +42,7 @@
     return { text: `$${d.asset.symbol}: ${lead} · ${d.traders} traders · longs ${signed(d.long.avgReturn)}, shorts ${signed(d.short.avgReturn)}`, tone: 'flat' };
   }
 
-  const api = { API, signed, tone, price, statusId, handleOf, callLine, traderLine, tickerLine };
+  const api = { API, signed, tone, price, statusId, handleOf, authorOf, callLine, traderLine, tickerLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.StampCore = api;
 })(typeof self !== 'undefined' ? self : this);

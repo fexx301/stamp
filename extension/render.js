@@ -20,7 +20,8 @@
   function callRow(handle, call) {
     const e = call.events.find((x) => x.type !== 'close') || call.events[0];
     const p = C.callLine(e);
-    const row = link('stamp-call', `${C.API}/u/${handle}`, `Stamp: ${p.text}`);
+    const who = (call.trader?.handle || handle || '').replace(/^@/, '').toLowerCase(); // Centaur's own record of who posted it
+    const row = link('stamp-call', `${C.API}/u/${who}`, `Stamp: ${p.text}`);
     row.dataset.tone = p.tone;
     row.append(h('span', 'stamp-seal'));
     if (p.verb) row.append(h('span', 'stamp-verb', p.verb));

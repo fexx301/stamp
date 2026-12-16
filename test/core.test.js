@@ -30,3 +30,11 @@ test('a cashtag with no open calls reads as none, not as 100% short', () => {
   const d = { asset: { symbol: 'PEPE' }, long: { count: 0, avgReturn: null }, short: { count: 0, avgReturn: null }, longPct: null, traders: 0 };
   assert.equal(C.tickerLine(d).text, '$PEPE: no open calls from tracked traders');
 });
+
+test('the author comes from the permalink, and X routes are never handles', () => {
+  assert.equal(C.authorOf('/ThinkingUSD/status/2133034950949581310'), 'thinkingusd');
+  assert.equal(C.authorOf('/ThinkingUSD/status/2133034950949581310/photo/1'), 'thinkingusd');
+  assert.equal(C.authorOf('/i/status/1'), null);
+  assert.equal(C.authorOf('/ThinkingUSD'), null);
+  for (const r of ['/home', '/explore', '/i', '/grok', '/search']) assert.equal(C.handleOf(r), null);
+});
