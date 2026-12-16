@@ -176,8 +176,8 @@ td:last-child, th:last-child { text-align: right; font-weight: 750; }
 .hero-demo .stamp-pnl { font-size: 16px; }
 
 /* Numbers, prices, tickers and times in the receipt's typewriter face, as on the share cards. */
-.eyebrow, .kpis dt, .tape-post, .stats b, td, th, h2.sub { font-family: var(--mono); }
-.eyebrow, .kpis dt, h2.sub, th { letter-spacing: 0.02em; }
+.eyebrow, .tape-post, .stats b, td, th, h2.sub { font-family: var(--mono); }
+.eyebrow, h2.sub, th { letter-spacing: 0.02em; }
 .tape-row .stamp-sym, .tape-row .stamp-at, .tape-row .stamp-pnl, .tape-row .stamp-side,
 .hero-demo .stamp-sym, .hero-demo .stamp-at, .hero-demo .stamp-pnl, .hero-demo .stamp-side,
 .how-demo .stamp-chip b, .tape-row .stamp-more { font-family: var(--mono); letter-spacing: -0.01em; }
@@ -192,3 +192,6 @@ td:last-child, th:last-child { text-align: right; font-weight: 750; }
 .side.is-short { color: var(--down); background: rgba(255, 77, 94, 0.14); }
 td a { color: var(--fg); text-decoration: none; font-weight: 800; }
 td a:hover { text-decoration: underline; }
+/* Grid and flex children may shrink below their content, so a one-line stamp truncates instead of widening the page. */
+.hero > *, .tape-list > *, .tape-row, .how-grid > *, .stamp, .stamp-call { min-width: 0; }
+@media (max-width: 520px) { .eyebrow { font-size: 11.5px; } .stamp-call .stamp-verb { display: none; } }
