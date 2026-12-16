@@ -33,7 +33,7 @@ Stamp is a Chrome extension that puts the receipt under the post, so you never l
 | **The caller** | Under any post by one of the ~337 traders Centaur tracks on X | 30-day win rate, 30-day average return, open calls |
 | **The cashtag** | Under any post that mentions `$BTC`, `$SOL`, `$NVDA`... | How tracked traders are positioned now (% long or short, trader count) |
 
-Click any stamp to open the full page. The link button copies a receipt URL whose page carries a live `og:image` card (`twitter:card` = `summary_large_image`), so the link previews as an image when you reply with it under a call:
+Click any stamp to open the full page. The link button copies a receipt URL that **unfurls on X as a live image card** (verified with a real reply on Dec 16, 2026), so you can reply with it under a call:
 
 ![Live card for $BTC](docs/card-btc.png)
 ![Live card for a trader](docs/card-trader.png)
@@ -134,9 +134,10 @@ public/      the website (landing page, live tape, styles)
 
 | Proven | Not proven yet |
 |---|---|
-| Site, API and share cards live on Vercel, reading Centaur v2 in production | A real reply unfurl on X (the `og:image` and `twitter:card` tags are served to X's crawler) |
-| Extension on real x.com, dark theme, Dec 16, 2026 | X's light theme on real x.com (checked on a page with X's markup) |
-| 9 unit tests passing | A Chrome Web Store listing: load it unpacked for now |
+| Site, API and share cards live on Vercel, reading Centaur v2 in production | X's light theme on real x.com (checked on a page with X's markup) |
+| Extension on real x.com, dark theme, Dec 16, 2026 | A Chrome Web Store listing: load it unpacked for now |
+| A `/t/BTC` link posted as a reply on X unfurled as the live receipt card, Dec 16, 2026 | |
+| 9 unit tests passing | |
 
 ![The Stamp landing page with a live stamped call](docs/landing.png)
 
