@@ -3,17 +3,18 @@ import { handleCard, tickerCard } from './_data.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const signed = (n) => (n === null || n === undefined ? 'n/a' : `${n > 0 ? '+' : ''}${n}%`);
+const price = (n) => (n === null || n === undefined ? '?' : n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 1 ? String(+n.toFixed(2)) : String(+n.toPrecision(3)));
 const tone = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
 
 function traderBody(d) {
   const r = d.record;
-  const rows = d.open.map((p) => `<tr><td>${esc(p.direction.toUpperCase())} ${esc(p.symbol)}</td><td>${esc(p.openAt.slice(0, 10))}</td><td>${esc(p.openPrice)}</td><td class="${tone(p.currentReturn)}">${signed(p.currentReturn)}</td></tr>`).join('');
+  const rows = d.open.map((p) => `<tr><td>${esc(p.direction.toUpperCase())} ${esc(p.symbol)}</td><td>${esc(p.openAt.slice(0, 10))}</td><td>${price(p.openPrice)}</td><td class="${tone(p.currentReturn)}">${signed(p.currentReturn)}</td></tr>`).join('');
   return `<h1>${esc(d.trader.name)} <span>@${esc(d.trader.handle)}</span></h1>
 <div class="stats"><div><b>${r.winRate ?? 'n/a'}${r.winRate === null ? '' : '%'}</b>30D win rate</div><div><b class="${tone(r.avgReturn)}">${signed(r.avgReturn)}</b>30D avg return</div><div><b>${r.scored ?? 'n/a'}</b>scored calls</div></div>
-<h2>${d.open.length} open call${d.open.length === 1 ? '' : 's'}, live P&amp;L</h2>
+<h2 class="sub">${d.open.length} open call${d.open.length === 1 ? '' : 's'}, live P&amp;L</h2>
 <table><tr><th>Call</th><th>Opened</th><th>Entry</th><th>Now</th></tr>${rows || '<tr><td colspan="4">No open calls</td></tr>'}</table>
 ${d.openComplete ? '' : '<p class="note">Showing the first 400 open calls.</p>'}
-<p><a href="https://x.com/${esc(d.trader.handle)}">@${esc(d.trader.handle)} on X</a></p>`;
+`;
 }
 
 function tickerBody(d) {
@@ -43,10 +44,11 @@ export default async function handler(req, res) {
 <title>${esc(title)} · Stamp</title>
 <meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${esc(card)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:image" content="${esc(card)}">
-<link rel="stylesheet" href="/style.css"></head><body><main>
-<a class="brand" href="/">Stamp</a>
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head><body><main class="share">
+<a class="logo" href="/"><span class="seal"></span>Stamp</a>
 ${d.kind === 'trader' ? traderBody(d) : tickerBody(d)}
-<img class="card" src="${esc(card)}" alt="Share card">
+<div class="share-actions"><button class="btn-ghost" onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copied'">Copy receipt link</button>${d.kind === 'trader' ? `<a class="btn-ghost" href="https://x.com/${esc(d.trader.handle)}">@${esc(d.trader.handle)} on X ↗</a>` : ''}<a class="btn-ghost" href="/#install">Get Stamp for Chrome</a></div>
+<img class="card" src="${esc(card)}" alt="Share card" width="1200" height="630">
 <p class="note">Live data from the Centaur API, refreshed every 5 minutes. P&amp;L is the price move since each call, not realised profit. Not financial advice.</p>
 </main></body></html>`);
 }
